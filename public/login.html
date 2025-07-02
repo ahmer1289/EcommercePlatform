@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: linear-gradient(135deg, #ff5e62 0%, #ff9966 100%);
+        min-height: 100vh;
+        margin: 0;
+    }
+    .container {
+        max-width: 420px;
+        margin: 60px auto;
+        background: #fff;
+        padding: 40px 30px 32px 30px;
+        border-radius: 18px;
+        box-shadow: 0 8px 32px 0 rgba(255,94,98,0.18), 0 1.5px 6px 0 rgba(0,0,0,0.08);
+        text-align: center;
+        position: relative;
+    }
+    h2 {
+        color: #ff5e62;
+        margin-bottom: 28px;
+        font-size: 2em;
+        font-weight: 700;
+    }
+    form {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+    }
+    label {
+        font-weight: 500;
+        color: #444;
+        text-align: left;
+        margin-bottom: 4px;
+        margin-top: 0;
+    }
+    input[type="text"], input[type="email"], input[type="password"], select, input[type="file"] {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px solid #ff5e62;
+        border-radius: 6px;
+        font-size: 1em;
+        background: #f9f9f9;
+        transition: border 0.2s;
+        box-sizing: border-box;
+        margin-bottom: 0;
+    }
+    input[type="file"] {
+        padding: 8px 0;
+        background: transparent;
+        border: none;
+    }
+    input:focus, select:focus {
+        border: 1.5px solid #ff9966;
+        outline: none;
+    }
+    button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 8px;
+        background: #ff5e62;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+        letter-spacing: 0.5px;
+    }
+    button:hover { background: #e74c3c; }
+    .msg {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 1em;
+    }
+    .success { color: #27ae60; }
+    .error { color: #e74c3c; }
+    .link {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 1em;
+    }
+    .link a {
+        color: #ff5e62;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .link a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h2>Login</h2>
+        <form id="loginForm">
+            <label>Email</label>
+            <input type="email" name="email" required>
+            <label>Password</label>
+            <input type="password" name="password" required>
+            <button type="submit">Login</button>
+        </form>
+        <div class="msg" id="msg"></div>
+        <div class="link">
+            Don't have an account? <a href="register.html">Register</a>
+        </div>
+    </div>
+    <script>
+        document.getElementById('loginForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = {
+                email: form.email.value,
+                password: form.password.value
+            };
+            document.getElementById('msg').textContent = "Logging in...";
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    document.getElementById('msg').textContent = data.message;
+                    document.getElementById('msg').className = "msg success";
+                
+                setTimeout(() => {
+                    if (data.user.role === "admin") {
+                        window.location = "admin.html";
+                    } else if (data.user.role === "seller") {
+                        window.location = "seller.html";
+                    } else {
+                        window.location = "dashboard.html";
+                    }
+                }, 1200);
+                } else {
+                    document.getElementById('msg').textContent = data.message || "Login failed";
+                    document.getElementById('msg').className = "msg error";
+                }
+            } catch (err) {
+                document.getElementById('msg').textContent = "Error: " + err.message;
+                document.getElementById('msg').className = "msg error";
+            }
+        }
+    </script>
+</body>
+</html>

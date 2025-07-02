@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #36d1c4 0%, #5b86e5 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .main-flex {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 60px auto;
+        }
+
+        .left-section,
+        .right-section {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px 0 rgba(54, 209, 196, 0.18), 0 1.5px 6px 0 rgba(0, 0, 0, 0.08);
+            padding: 40px 30px 32px 30px;
+        }
+
+        .left-section {
+            min-width: 340px;
+            max-width: 380px;
+            flex: 1 1 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .right-section {
+            min-width: 420px;
+            flex: 2 1 420px;
+        }
+
+        h2 {
+            color: #36d1c4;
+            margin-bottom: 28px;
+            font-size: 2em;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 18px;
+            width: 100%;
+        }
+
+        label {
+            font-weight: 500;
+            color: #444;
+            text-align: left;
+            margin-bottom: 4px;
+            margin-top: 0;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #36d1c4;
+            border-radius: 6px;
+            font-size: 1em;
+            background: #f9f9f9;
+            transition: border 0.2s;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        input:focus,
+        textarea:focus {
+            border: 1.5px solid #5b86e5;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            background: #36d1c4;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            background: #5b86e5;
+        }
+
+        .logout-btn {
+            margin-top: 18px;
+            background: #5b86e5;
+        }
+
+        .logout-btn:hover {
+            background: #36d1c4;
+        }
+
+        .msg {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 1em;
+        }
+
+        .success {
+            color: #27ae60;
+        }
+
+        .error {
+            color: #e74c3c;
+        }
+
+        .category-list,
+        .user-list {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .category-item,
+        .user-item {
+            background: #f7fcff;
+            border: 1.5px solid #36d1c4;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px 0 rgba(54, 209, 196, 0.08);
+            padding: 18px 14px;
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .category-name {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #36d1c4;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .user-name {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #5b86e5;
+            margin-bottom: 6px;
+        }
+
+        .user-role {
+            font-size: 0.95em;
+            color: #888;
+        }
+
+        .category-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .update-btn {
+            background: #5b86e5;
+            color: #fff;
+        }
+
+        .update-btn:hover {
+            background: #36d1c4;
+        }
+
+        @media (max-width: 900px) {
+            .main-flex {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .left-section,
+            .right-section {
+                max-width: 100%;
+                margin: 0 auto 30px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-flex">
+        <div class="left-section">
+            <h2>Add Category</h2>
+            <form id="addCategoryForm">
+                <label>Category Name</label>
+                <input type="text" name="name" required>
+                <label>Description</label>
+                <textarea name="description" required></textarea>
+                <button type="submit">Add Category</button>
+            </form>
+            <div class="msg" id="catMsg"></div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        <div class="right-section">
+            <h2>All Categories</h2>
+            <div class="category-list" id="categoryList"></div>
+            <h2 style="margin-top:40px;font-size:1.3em;">All Users</h2>
+            <div class="user-list" id="userList"></div>
+        </div>
+    </div>
+
+    <div id="updateCatModal"
+        style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.35); z-index:1000; align-items:center; justify-content:center;">
+        <div
+            style="background:#fff; padding:32px 24px; border-radius:12px; max-width:350px; margin:auto; box-shadow:0 4px 24px rgba(0,0,0,0.18); position:relative;">
+            <h3 style="color:#36d1c4; margin-bottom:18px;">Update Category</h3>
+            <form id="updateCategoryForm">
+                <label>Category Name</label>
+                <input type="text" name="name" id="updateCatName" required>
+                <label>Description</label>
+                <textarea name="description" id="updateCatDesc" required></textarea>
+                <button type="submit" style="margin-top:18px;">Update</button>
+                <button type="button" onclick="closeUpdateCatModal()"
+                    style="background:#e74c3c; margin-top:10px;">Cancel</button>
+            </form>
+        </div>
+    </div>
+    <script>
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!user.role || user.role !== 'admin') {
+            alert("Access denied. Only admins can access this page.");
+            window.location = "login.html";
+        }
+
+        document.getElementById('addCategoryForm').onsubmit = async function (e) {
+            e.preventDefault();
+            const form = e.target;
+            const catData = {
+                name: form.name.value,
+                description: form.description.value
+            };
+            try {
+                const res = await fetch('/api/categories/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(catData),
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('catMsg').textContent = "Category added successfully!";
+                    document.getElementById('catMsg').className = "msg success";
+                    form.reset();
+                    loadCategories();
+                } else {
+                    document.getElementById('catMsg').textContent = data.message || "Failed to add category";
+                    document.getElementById('catMsg').className = "msg error";
+                }
+            } catch (err) {
+                document.getElementById('catMsg').textContent = "Error: " + err.message;
+                document.getElementById('catMsg').className = "msg error";
+            }
+        };
+
+        // Load all categories
+        async function loadCategories() {
+            const list = document.getElementById('categoryList');
+            list.innerHTML = "Loading...";
+            try {
+                const res = await fetch('/api/categories/');
+                const categories = await res.json();
+                if (Array.isArray(categories) && categories.length > 0) {
+                    list.innerHTML = categories.map(c => `
+                        <div class="category-item" data-id="${c._id}">
+                            <div class="category-name">${c.name}</div>
+                            <div>${c.description}</div>
+                            <div class="category-actions">
+                                <button class="update-btn" onclick="updateCatPrompt('${c._id}', '${c.name.replace(/'/g, "\\'")}', \`${c.description.replace(/`/g, "\\`")}\`)">Update</button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    list.innerHTML = "<div style='color:#e74c3c;'>No categories found.</div>";
+                }
+            } catch {
+                list.innerHTML = "<div style='color:#e74c3c;'>Error loading categories.</div>";
+            }
+        }
+        loadCategories();
+
+
+        let updatingCatId = null;
+        function updateCatPrompt(id, name, desc) {
+            updatingCatId = id;
+            document.getElementById('updateCatName').value = name;
+            document.getElementById('updateCatDesc').value = desc;
+            document.getElementById('updateCatModal').style.display = 'flex';
+        }
+        function closeUpdateCatModal() {
+            document.getElementById('updateCatModal').style.display = 'none';
+            updatingCatId = null;
+        }
+        document.getElementById('updateCategoryForm').onsubmit = async function (e) {
+            e.preventDefault();
+            const name = document.getElementById('updateCatName').value;
+            const description = document.getElementById('updateCatDesc').value;
+            try {
+                const res = await fetch(`/api/categories/${updatingCatId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ name, description })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    closeUpdateCatModal();
+                    loadCategories();
+                } else {
+                    alert(data.message || "Failed to update category");
+                }
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        };
+
+        async function loadUsers() {
+            const list = document.getElementById('userList');
+            list.innerHTML = "Loading...";
+            try {
+                const res = await fetch('/api/users/allUsers', { credentials: 'include' });
+                const users = await res.json();
+                if (Array.isArray(users) && users.length > 0) {
+                    list.innerHTML = users.map(u => `
+                    <div class="user-item">
+                        <div class="user-name">${u.username}</div>
+                        <div>${u.email}</div>
+                        <div class="user-role">Role: ${u.role}</div>
+                        <button class="delete-btn" onclick="deleteUser('${u._id}')">Delete</button>
+                    </div>
+                `).join('');
+                } else {
+                    list.innerHTML = "<div style='color:#e74c3c;'>No users found.</div>";
+                }
+            } catch {
+                list.innerHTML = "<div style='color:#e74c3c;'>Error loading users.</div>";
+            }
+        }
+        loadUsers();
+
+        async function deleteUser(id) {
+            if (!confirm("Are you sure you want to delete this user?")) return;
+            try {
+                const res = await fetch(`/api/users/deleteUser/${id}`, { method: 'DELETE', credentials: 'include' });
+                const data = await res.json();
+                if (res.ok) {
+                    alert("User deleted!");
+                    loadUsers();
+                } else {
+                    alert(data.message || "Failed to delete user");
+                }
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            window.location = "login.html";
+        }
+    </script>
+</body>
+
+</html>
