@@ -1,4 +1,4 @@
-# Ecommerce Platform
+# Online Order Management System
 
 A simple ecommerce platform built with Node.js, Express, and MongoDB.
 
